@@ -7,6 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup Theos
         run: |
+          brew install ldid
           git clone --recursive https://github.com/theos/theos.git $HOME/theos          
           curl -L https://github.com/theos/sdks/archive/refs/heads/master.zip -o sdks.zip
           ditto -xk sdks.zip . && mv sdks-master/*.sdk $HOME/theos/sdks/
@@ -14,7 +15,7 @@ jobs:
         run: |
           export THEOS=$HOME/theos
           make package FINALPACKAGE=1
-          cp .theos/obj/arm64e/DynamicIsland27.dylib ./DynamicIsland27.dylib
+          cp .theos/obj/DynamicIsland27.dylib ./DynamicIsland27.dylib
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
         with:
