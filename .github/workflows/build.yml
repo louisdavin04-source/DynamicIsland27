@@ -9,7 +9,7 @@ jobs:
         run: |
           git clone --recursive https://github.com/theos/theos.git $HOME/theos          
           curl -L https://github.com/theos/sdks/archive/refs/heads/master.zip -o sdks.zip
-          unzip -q sdks.zip && mv sdks-master/*.sdk $HOME/theos/sdks/
+          ditto -xk sdks.zip . && mv sdks-master/*.sdk $HOME/theos/sdks/
       - name: Compile Dylib
         run: |
           export THEOS=$HOME/theos
