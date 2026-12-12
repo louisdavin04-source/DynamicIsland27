@@ -15,7 +15,7 @@ jobs:
         run: |
           export THEOS=$HOME/theos
           make
-          cp .theos/obj/DynamicIsland27.dylib ./DynamicIsland27.dylib
+          find .theos/obj -name "DynamicIsland27.dylib" -exec cp {} ./DynamicIsland27.dylib \;
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
         with:
