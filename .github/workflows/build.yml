@@ -1,23 +1,30 @@
-name: Build Tweak
+name: Patch SpringBoard
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  patch:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Theos
+      - name: Setup Tools & Compile Dylib
         run: |
           brew install ldid
-          git clone --recursive https://github.com/theos/theos.git $HOME/theos          
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
           curl -L https://github.com/theos/sdks/archive/refs/heads/master.zip -o sdks.zip
           ditto -xk sdks.zip . && mv sdks-master/*.sdk $HOME/theos/sdks/
-      - name: Compile Dylib
-        run: |
           export THEOS=$HOME/theos
           make
           find .theos/obj -name "DynamicIsland27.dylib" -exec cp {} ./DynamicIsland27.dylib \;
-      - name: Upload Dylib
+      - name: Build insert_dylib & Patch
+        run: |
+          git clone https://github.com/tyilo/insert_dylib.git
+          clang -O3 insert_dylib/insert_dylib/main.c -o insert_dylib_bin
+          chmod +x insert_dylib_bin
+          ./insert_dylib_bin --inplace --all-yes /usr/lib/DynamicIsland27.dylib SpringBoard
+          ldid -S SpringBoard
+      - name: Upload Patched Binary
         uses: actions/upload-artifact@v4
         with:
-          name: DynamicIsland27-dylib
-          path: DynamicIsland27.dylib
+          name: Patched-SpringBoard
+          path: |
+            SpringBoard
+            DynamicIsland27.dylib
